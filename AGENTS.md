@@ -1,7 +1,8 @@
 # AGENTS.md
 
 ## Repo shape
-- Three static files: `index.html` (markup + inline SVG symbol sprite), `styles.css` (all styles), `app.js` (all logic in one IIFE). No package manifest, build, tests, lint/format config, CI, or dependencies; open `index.html` directly in a browser to run it.
+- Static files: `index.html` (markup + inline SVG symbol sprite), `styles.css` (all styles), `app.js` (orchestration: `syncAll()`, `tick()`, startup), and `js/*.js` (logic split by responsibility). No package manifest, build, tests, lint/format config, CI, or dependencies; open `index.html` directly in a browser to run it.
+- Load order in `index.html` is significant: `js/core.js` → `demo` → `io` → `render` → `interaction` → `slicing` → `panels` → `animations` → `app.js`. They are classic scripts, not modules: top-level `const`/`function` declarations share the global lexical scope. `js/core.js` exposes `SM`; each other file registers its API under `SM.<module>`. `mutate()` calls `SM.core.onChange()`, which `app.js` binds to `syncAll()`, to avoid a direct core→UI dependency.
 - All UI text is Russian; keep new labels, tooltips, and messages in Russian.
 - Nothing is persisted. Reload rebuilds a procedural 128×64 demo (32 frames, 6 animations); user image/frames are lost. The `Демо-лист` button restores only the built-in demo.
 
