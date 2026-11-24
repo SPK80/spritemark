@@ -1,0 +1,21 @@
+# AGENTS.md
+
+## Repo shape
+- Three static files: `index.html` (markup + inline SVG symbol sprite), `styles.css` (all styles), `app.js` (all logic in one IIFE). No package manifest, build, tests, lint/format config, CI, or dependencies; open `index.html` directly in a browser to run it.
+- All UI text is Russian; keep new labels, tooltips, and messages in Russian.
+- Nothing is persisted. Reload rebuilds a procedural 128×64 demo (32 frames, 6 animations); user image/frames are lost. The `Демо-лист` button restores only the built-in demo.
+
+## Editing model
+- `S` is document state; `PV` is preview-only state. `syncAll()` rebuilds derived UI (frame list, inspector, animations, export preview); canvas drawing happens in `tick()`.
+- Change frames/anims/activeAnim via `mutate(fn, label)` (pointer drags use `commit(label); syncAll()` instead). Direct assignment silently skips undo history and UI refresh.
+- Undo snapshots contain only `frames`, `anims`, and `activeAnim` — not image, selection, zoom, or slice settings. Commits with the same label within 900 ms coalesce; history is capped at 100 entries.
+- Frames have internal numeric `id`s and animations store those IDs; external JSON identifies frames by `name`. Import resolves animation entries by name, and export generates unique names with `_2`, `_3`, … suffixes. `'all'` is the reserved first pseudo-animation and is never exported.
+- Import accepts the simple format plus TexturePacker `hash` and Phaser `array` shapes; it replaces markup but never loads an image (only warns if `meta.size` differs from the current image). Only the `simple` export includes animations; CSS export references the original image filename.
+
+## Gotchas
+- Slicing refuses grids over 2000 cells. Auto-detect refuses images over 2048×2048 and needs a transparent background (alpha ≥ 12, blobs ≥ 2×2 and ≥ 6 px); opaque sheets must use the grid.
+- Keyboard shortcuts are ignored while focus is in `input`/`select`/`textarea`; `?` opens the in-app help listing them.
+- Frame list shows at most 500 rows and the animation strip 300 chips; the export code preview shows the first 200 frames only, but Download/Copy emit all frames.
+
+## Verification
+- No automated suite: open `index.html` in a browser, exercise `Демо-лист`, drag in a PNG, slice/autodetect, preview an animation, export and re-import JSON, and check the browser console for errors.

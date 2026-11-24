@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpriteMark — разметка спрайт-листов</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230d1020'/><rect x='2' y='2' width='5' height='5' fill='%2373eff7'/><rect x='9' y='2' width='5' height='5' fill='%23ffcd75'/><rect x='2' y='9' width='5' height='5' fill='%233b5dc9'/><rect x='9' y='9' width='5' height='5' fill='%23b13e53'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- иконки -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g></symbol>
+<symbol id="i-zin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></g></symbol>
+<symbol id="i-zout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></g></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></g></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4L11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-checker" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" fill="currentColor"/><rect x="13" y="13" width="7" height="7" fill="currentColor"/><rect x="13" y="4" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-magnet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h5v8a2 2 0 0 0 4 0V3h5v8a7 7 0 0 1-14 0z"/><path d="M5 7h5M14 7h5"/></g></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></g></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></g></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.3-1.3 1-1.3 1.8v.4"/></g><circle cx="11.8" cy="17" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></g></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15v4M17 17h4M5 17v3M3.5 18.5h3" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20L14 10"/><path d="M17 3v4M15 5h4M20 10v3M18.5 11.5h3M19 18v2"/></g></symbol>
+<symbol id="i-slice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.2 7.6L20 19M8.2 16.4L20 5"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11"/><path d="M15 5H4v11"/></g></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></g></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 13v6h16v-6"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><rect x="5" y="4" width="2.5" height="16" fill="currentColor"/><path d="M20 4l-10 8 10 8z" fill="currentColor"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><rect x="16.5" y="4" width="2.5" height="16" fill="currentColor"/><path d="M4 4l10 8-10 8z" fill="currentColor"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10a8 8 0 1 1 1.6 6.5"/><path d="M4 4v6h6"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></g></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L2 21h20z"/><path d="M12 10v5"/></g><circle cx="12" cy="18" r="1.1" fill="currentColor"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 14l3 3 3-3"/><path d="M17 20V7M14 10l3-3 3 3"/></g></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16"/><path d="M21 15l-5-5L5 20"/></g><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M1 6V1h5M22 1h5v5M27 22v5h-5M6 27H1v-5" fill="none" stroke="#ffcd75" stroke-width="2"/>
+      <rect x="7" y="7" width="6" height="6" fill="#73eff7"/><rect x="15" y="7" width="6" height="6" fill="#3b5dc9"/>
+      <rect x="7" y="15" width="6" height="6" fill="#41a6f6"/><rect x="15" y="15" width="6" height="6" fill="#b13e53"/>
+    </svg>
+    <div><h1>SPRITE<span>MARK</span></h1><p>разметка спрайт-листов</p></div>
+  </div>
+  <div class="filechip">
+    <svg class="ic"><use href="#i-img"/></svg>
+    <b id="fileName">—</b><span class="dot"></span><span id="fileDims">—</span><span class="dot"></span><span id="fileFrames">—</span>
+  </div>
+  <div class="top-actions">
+    <button class="ibtn" id="btnUndo" data-tip="Отменить (Ctrl+Z)" aria-label="Отменить"><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button class="ibtn" id="btnRedo" data-tip="Вернуть (Ctrl+Y)" aria-label="Вернуть"><svg class="ic"><use href="#i-redo"/></svg></button>
+    <span class="vsep"></span>
+    <button class="btn ghost" id="btnDemo"><svg class="ic"><use href="#i-spark"/></svg><span>Демо-лист</span></button>
+    <button class="btn primary" id="btnOpen"><svg class="ic"><use href="#i-open"/></svg><span>Открыть PNG…</span></button>
+    <button class="ibtn" id="btnHelp" data-tip="Справка и горячие клавиши" aria-label="Справка"><svg class="ic"><use href="#i-help"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="stage">
+    <canvas id="view"></canvas>
+    <div class="vtoolbar">
+      <div class="chip" role="toolbar" aria-label="Инструменты">
+        <button class="ibtn on" data-tool="select" data-tip="Выбор / перемещение (V)" aria-label="Выбор"><svg class="ic"><use href="#i-cursor"/></svg></button>
+        <button class="ibtn" data-tool="draw" data-tip="Рисовать кадр (B)" aria-label="Рисовать кадр"><svg class="ic"><use href="#i-box"/></svg></button>
+        <button class="ibtn" data-tool="hand" data-tip="Рука — панорама (H)" aria-label="Рука"><svg class="ic"><use href="#i-hand"/></svg></button>
+      </div>
+      <div class="chip">
+        <button class="ibtn" id="zoomOut" data-tip="Отдалить (−)" aria-label="Отдалить"><svg class="ic"><use href="#i-zout"/></svg></button>
+        <button class="pct" id="zoomPct" data-tip="Масштаб 100% (1)">100%</button>
+        <button class="ibtn" id="zoomIn" data-tip="Приблизить (+)" aria-label="Приблизить"><svg class="ic"><use href="#i-zin"/></svg></button>
+        <button class="ibtn" id="zoomFit" data-tip="Вписать лист (0)" aria-label="Вписать"><svg class="ic"><use href="#i-fit"/></svg></button>
+      </div>
+      <div class="chip">
+        <button class="ibtn" id="tGrid" data-tip="Сетка нарезки" aria-label="Сетка нарезки"><svg class="ic"><use href="#i-grid"/></svg></button>
+        <button class="ibtn on" id="tLabels" data-tip="Номера кадров" aria-label="Номера кадров"><svg class="ic"><use href="#i-tag"/></svg></button>
+        <button class="ibtn on" id="tChecker" data-tip="Шахматный фон" aria-label="Шахматный фон"><svg class="ic"><use href="#i-checker"/></svg></button>
+        <button class="ibtn on" id="tSnap" data-tip="Привязка к сетке" aria-label="Привязка к сетке"><svg class="ic"><use href="#i-magnet"/></svg></button>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span id="stCoords">x — · y —</span><span class="dot"></span>
+      <span id="stSel">Ничего не выделено</span>
+      <span class="hint" id="stHint"></span>
+    </div>
+    <div id="dropOverlay" hidden>
+      <div class="dropcard"><h3>ОТПУСТИТЕ ФАЙЛ</h3><p>PNG / JPG — новый лист · JSON — импорт разметки</p></div>
+    </div>
+  </section>
+
+  <aside id="side">
+
+    <section class="panel" id="pAnim">
+      <h2><svg class="ic"><use href="#i-film"/></svg>Предпросмотр<span class="hchip" id="pvName">—</span></h2>
+      <div class="pvwrap"><canvas id="pv"></canvas><div class="pvcount" id="pvCount">—</div></div>
+      <div class="row transport">
+        <button class="ibtn" id="pvReset" data-tip="В начало" aria-label="В начало"><svg class="ic"><use href="#i-reset"/></svg></button>
+        <button class="ibtn" id="pvPrev" data-tip="Предыдущий кадр" aria-label="Предыдущий кадр"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="btn primary play" id="pvPlay"><svg class="ic"><use href="#i-pause"/></svg><span>Пауза</span></button>
+        <button class="ibtn" id="pvNext" data-tip="Следующий кадр" aria-label="Следующий кадр"><svg class="ic"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="row">
+        <label class="field"><span class="lbl">Скорость<output id="fpsOut">10 fps</output></span><input type="range" id="fps" min="1" max="30" value="10"></label>
+        <label class="field"><span class="lbl">Масштаб<output id="scaleOut">×6</output></span><input type="range" id="pvScale" min="1" max="12" value="6"></label>
+      </div>
+      <div class="row">
+        <div class="selwrap"><select id="animSel" aria-label="Анимация"></select></div>
+        <button class="ibtn" id="animNew" data-tip="Новая анимация из выделенных кадров" aria-label="Новая анимация"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <button class="ibtn danger" id="animDel" data-tip="Удалить анимацию" aria-label="Удалить анимацию"><svg class="ic"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="row"><input class="textin" id="animName" maxlength="40" placeholder="Название анимации" aria-label="Название анимации"></div>
+      <div class="row">
+        <div class="seg grow" id="modeSeg">
+          <button data-mode="loop" class="on grow">Цикл</button>
+          <button data-mode="ping" class="grow">Туда-обратно</button>
+          <button data-mode="once" class="grow">Раз</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="lbl">Фон</span>
+        <div class="seg" id="bgSeg">
+          <button data-bg="checker" class="on" data-tip="Шахматка" aria-label="Шахматный фон">▦</button>
+          <button data-bg="dark" data-tip="Тёмный" aria-label="Тёмный фон">■</button>
+          <label class="colorwell" id="colorWell" data-tip="Свой цвет"><input type="color" id="pvColor" value="#29366f" aria-label="Свой цвет фона"></label>
+        </div>
+        <label class="switch" style="margin-left:auto"><input type="checkbox" id="onion"><span class="knob"></span>Шлейф</label>
+      </div>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="panel" id="pSlice">
+      <h2><svg class="ic"><use href="#i-grid"/></svg>Нарезка сеткой</h2>
+      <div class="grid2">
+        <div class="field"><span class="lbl">Клетка W</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="cw" min="1" max="4096" value="16"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+        <div class="field"><span class="lbl">Клетка H</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="ch" min="1" max="4096" value="16"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+        <div class="field"><span class="lbl">Отступ X</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="mx" min="0" max="4095" value="0"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+        <div class="field"><span class="lbl">Отступ Y</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="my" min="0" max="4095" value="0"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+        <div class="field"><span class="lbl">Зазор X</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="sx" min="0" max="1024" value="0"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+        <div class="field"><span class="lbl">Зазор Y</span><div class="stepper"><button type="button" data-d="-1" aria-label="меньше">−</button><input type="number" id="sy" min="0" max="1024" value="0"><button type="button" data-d="1" aria-label="больше">+</button></div></div>
+      </div>
+      <div class="sliceinfo" id="sliceInfo">—</div>
+      <div class="row">
+        <button class="btn amber grow" id="btnSlice"><svg class="ic"><use href="#i-slice"/></svg>Нарезать</button>
+        <button class="btn ghost" id="btnSliceAdd" data-tip="Добавить клетки, не заменяя кадры" aria-label="Добавить клетки"><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="row">
+        <button class="btn ghost grow" id="btnAuto"><svg class="ic"><use href="#i-wand"/></svg>Авто-поиск по прозрачности</button>
+      </div>
+    </section>
+
+    <section class="panel" id="pFrames">
+      <h2><svg class="ic"><use href="#i-tag"/></svg>Кадры<span class="hchip" id="frameCount">0</span></h2>
+      <div id="inspector"></div>
+      <div class="row"><input class="textin" id="fsearch" placeholder="Поиск по имени или номер…" aria-label="Поиск кадров"></div>
+      <div class="row bulk">
+        <button class="ibtn" id="selAll" data-tip="Выделить всё (Ctrl+A)" aria-label="Выделить всё"><svg class="ic"><use href="#i-box"/></svg></button>
+        <button class="ibtn" id="selNone" data-tip="Снять выделение (Esc)" aria-label="Снять выделение"><svg class="ic"><use href="#i-x"/></svg></button>
+        <button class="ibtn" id="sortNames" data-tip="Сортировать по имени А→Я" aria-label="Сортировать по имени"><svg class="ic"><use href="#i-sort"/></svg></button>
+        <span class="grow"></span>
+        <button class="btn ghost danger" id="delSel"><svg class="ic"><use href="#i-trash"/></svg>Удалить</button>
+        <button class="ibtn danger" id="clearAll" data-tip="Удалить все кадры" aria-label="Удалить все кадры"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="flist" id="flist"></div>
+    </section>
+
+    <section class="panel" id="pExport">
+      <h2><svg class="ic"><use href="#i-dl"/></svg>Экспорт</h2>
+      <div class="row">
+        <div class="selwrap"><select id="fmtSel" aria-label="Формат экспорта">
+          <option value="simple" selected>JSON · простой + анимации</option>
+          <option value="hash">JSON · TexturePacker (hash)</option>
+          <option value="array">JSON · Phaser (array)</option>
+          <option value="css">CSS · спрайты</option>
+        </select></div>
+        <button class="ibtn" id="btnImport" data-tip="Импорт разметки из JSON" aria-label="Импорт JSON"><svg class="ic"><use href="#i-import"/></svg></button>
+      </div>
+      <pre class="code" id="codeOut"></pre>
+      <div class="codeNote" id="codeNote" hidden></div>
+      <div class="row">
+        <button class="btn primary grow" id="btnDownload"><svg class="ic"><use href="#i-dl"/></svg>Скачать</button>
+        <button class="btn ghost" id="btnCopy"><svg class="ic"><use href="#i-copy"/></svg>Копировать</button>
+      </div>
+    </section>
+
+    <div class="sidefoot">SpriteMark v1.0 · работает офлайн<br>данные не покидают ваш браузер</div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+
+<div id="modal" hidden>
+  <div class="mback" id="mback"></div>
+  <div class="mcard" role="dialog" aria-modal="true" aria-label="Справка">
+    <button class="ibtn mclose" id="modalClose" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h3>КАК ПОЛЬЗОВАТЬСЯ</h3>
+    <ol>
+      <li><span><b>Загрузите лист.</b> Кнопка «Открыть PNG…» или перетащите файл на холст. Для знакомства уже открыт демо-лист с героем, монетой и взрывом.</span></li>
+      <li><span><b>Разметьте кадры.</b> Панель «Нарезка» режет лист сеткой, «Авто-поиск» находит спрайты по прозрачности, инструмент <b>B</b> рисует рамки вручную. Рамки можно двигать, тянуть за углы и править числами.</span></li>
+      <li><span><b>Проверьте и экспортируйте.</b> Выделите кадры → «＋» в предпросмотре создаст анимацию. Готовую разметку скачайте в JSON (TexturePacker / Phaser / простой) или CSS.</span></li>
+    </ol>
+    <h4>Горячие клавиши</h4>
+    <div class="keys">
+      <div class="keyrow"><span>Выбор / рисовать / рука</span><span><kbd>V</kbd> <kbd>B</kbd> <kbd>H</kbd></span></div>
+      <div class="keyrow"><span>Панорама</span><span><kbd>Space</kbd>+тяга / СКМ</span></div>
+      <div class="keyrow"><span>Масштаб</span><span><kbd>колесо</kbd> <kbd>+</kbd> <kbd>−</kbd></span></div>
+      <div class="keyrow"><span>Вписать / 100%</span><span><kbd>0</kbd> <kbd>1</kbd></span></div>
+      <div class="keyrow"><span>Добавить к выделению</span><span><kbd>Shift</kbd>+клик</span></div>
+      <div class="keyrow"><span>Удалить выделенное</span><span><kbd>Del</kbd></span></div>
+      <div class="keyrow"><span>Отменить / вернуть</span><span><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></span></div>
+      <div class="keyrow"><span>Дублировать</span><span><kbd>Ctrl+D</kbd></span></div>
+      <div class="keyrow"><span>Выделить всё</span><span><kbd>Ctrl+A</kbd></span></div>
+      <div class="keyrow"><span>Сдвиг на 1px (×10)</span><span><kbd>←↑→↓</kbd> (<kbd>Shift</kbd>)</span></div>
+      <div class="keyrow"><span>Пуск / пауза анимации</span><span><kbd>P</kbd></span></div>
+      <div class="keyrow"><span>Отмена / снять выделение</span><span><kbd>Esc</kbd></span></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+<noscript><p style="padding:20px;font-family:monospace">Для работы SpriteMark нужен включённый JavaScript.</p></noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
