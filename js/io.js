@@ -66,9 +66,9 @@ function loadFile(file) {
   } else if (/\.json$/i.test(file.name) || file.type === "application/json") {
     file
       .text()
-      .then(importJSON)
+      .then(dispatchJSON)
       .catch(() => toast("Ошибка чтения JSON", "err"));
-  } else toast("Нужен PNG/JPG или JSON с разметкой", "err");
+  } else toast("Нужен PNG/JPG или JSON с разметкой/проектом", "err");
 }
 
 /* ═══════════ экспорт / импорт ═══════════ */
@@ -82,6 +82,76 @@ function uniqueNames(frames) {
     used.add(n);
     return n;
   });
+}
+function downloadText(txt, filename, mime) {
+  const blob = new Blob([txt], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  return filename;
+}
+function imageDataURL() {
+  const img = S.img;
+  if (!img) throw new Error("нет изображения");
+  if (img instanceof HTMLCanvasElement) return img.toDataURL("image/png");
+  if (img instanceof HTMLImageElement && /^data:image\//i.test(img.src))
+    return img.src;
+  const c = document.createElement("canvas");
+  c.width = S.imgW;
+  c.height = S.imgH;
+  c.getContext("2d").drawImage(img, 0, 0, S.imgW, S.imgH);
+  return c.toDataURL("image/png");
+}
+function buildProject() {
+  return {
+    app: "SpriteMark",
+    type: "project",
+    version: 1,
+    savedAt: new Date().toISOString(),
+    image: {
+      name: S.imgName,
+      width: S.imgW,
+      height: S.imgH,
+      data: imageDataURL(),
+    },
+    state: {
+      frames: S.frames.map((f) => ({ ...f })),
+      anims: S.anims.map((a) => ({ ...a, frames: a.frames.slice() })),
+      activeAnim: S.activeAnim,
+      selection: [...S.sel],
+      slice: { ...S.slice },
+      view: {
+        tool: S.tool,
+        zoom: S.zoom,
+        panX: S.panX,
+        panY: S.panY,
+        showGrid: S.showGrid,
+        showLabels: S.showLabels,
+        showChecker: S.showChecker,
+        snap: S.snap,
+        q: S.q,
+      },
+      preview: {
+        scale: PV.scale,
+        bg: PV.bg,
+        color: PV.color,
+        onion: PV.onion,
+      },
+    },
+  };
+}
+function saveProject() {
+  try {
+    const txt = JSON.stringify(buildProject(), null, 2);
+    const base =
+      (S.imgName.replace(/\.[^.]+$/, "") || "spritemark") + ".project.json";
+    downloadText(txt, base, "application/json");
+    toast(`Проект сохранён: ${base}`, "ok");
+  } catch (err) {
+    toast("Не удалось сохранить проект: " + err.message, "err");
+  }
 }
 function buildExport(fmt, subset) {
   const names = uniqueNames(S.frames);
@@ -197,15 +267,12 @@ $("btnDownload").onclick = () => {
   const fmt = $("fmtSel").value;
   const txt = buildExport(fmt, S.frames);
   const base = S.imgName.replace(/\.[^.]+$/, "") || "sprites";
-  const blob = new Blob([txt], {
-    type: fmt === "css" ? "text/css" : "application/json",
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = base + (fmt === "css" ? ".css" : ".json");
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  toast(`Сохранено: ${a.download}`, "ok");
+  const file = downloadText(
+    txt,
+    base + (fmt === "css" ? ".css" : ".json"),
+    fmt === "css" ? "text/css" : "application/json",
+  );
+  toast(`Сохранено: ${file}`, "ok");
 };
 $("btnCopy").onclick = async () => {
   const txt = buildExport($("fmtSel").value, S.frames);
@@ -229,14 +296,200 @@ $("btnCopy").onclick = async () => {
   }
 };
 $("btnImport").onclick = () => $("fileJson").click();
-$("fileJson").addEventListener("change", (e) => {
-  const f = e.target.files[0];
-  e.target.value = "";
-  if (f)
-    f.text()
-      .then(importJSON)
-      .catch(() => toast("Ошибка чтения JSON", "err"));
-});
+$("btnSaveProject").onclick = saveProject;
+$("btnOpenProject").onclick = () => $("fileProject").click();
+for (const id of ["fileJson", "fileProject"])
+  $(id).addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (f)
+      f.text()
+        .then(dispatchJSON)
+        .catch(() => toast("Ошибка чтения JSON", "err"));
+  });
+function dispatchJSON(text) {
+  let j = null;
+  try {
+    j = JSON.parse(text);
+  } catch (_) {}
+  if (j && j.app === "SpriteMark" && j.type === "project")
+    importProject(text, j);
+  else importJSON(text);
+}
+function num(v, def) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : def;
+}
+function flag(v, def) {
+  return v === undefined ? def : !!v;
+}
+function prepareProjectState(p) {
+  const st = p.state || {};
+  if (!Array.isArray(st.frames)) throw new Error("нет списка кадров");
+  const w = Math.max(1, Math.round(num(p.image.width, 1)));
+  const h = Math.max(1, Math.round(num(p.image.height, 1)));
+  const frames = [],
+    idMap = new Map(),
+    nameMap = new Map();
+  for (const [i, f] of st.frames.entries()) {
+    if (!f || typeof f !== "object") continue;
+    const old = Number(f.id);
+    const id = nid();
+    if (Number.isInteger(old)) idMap.set(old, id);
+    const name = String(f.name || "frame_" + i).slice(0, 48);
+    const x = clamp(Math.round(num(f.x, 0)), 0, w - 1);
+    const y = clamp(Math.round(num(f.y, 0)), 0, h - 1);
+    frames.push({
+      id,
+      name,
+      x,
+      y,
+      w: clamp(Math.round(num(f.w, 1)), 1, w - x),
+      h: clamp(Math.round(num(f.h, 1)), 1, h - y),
+    });
+    nameMap.set(name, id);
+  }
+  const anims = [
+    { id: "all", name: "Все кадры", fps: 10, mode: "loop", frames: [] },
+  ];
+  const animMap = new Map();
+  for (const a of Array.isArray(st.anims) ? st.anims : []) {
+    if (!a || typeof a !== "object" || String(a.id) === "all") continue;
+    const refs = (Array.isArray(a.frames) ? a.frames : [])
+      .map((v) => idMap.get(Number(v)) || nameMap.get(String(v)) || 0)
+      .filter(Boolean);
+    const id = nid();
+    animMap.set(String(a.id), id);
+    anims.push({
+      id,
+      name: String(a.name || "Анимация " + anims.length).slice(0, 40),
+      fps: clamp(Math.round(num(a.fps, 10)), 1, 60),
+      mode: ["loop", "ping", "once"].includes(a.mode) ? a.mode : "loop",
+      frames: refs,
+    });
+  }
+  const activeAnim = animMap.has(String(st.activeAnim))
+    ? animMap.get(String(st.activeAnim))
+    : "all";
+  const selection = Array.isArray(st.selection)
+    ? st.selection.map((v) => idMap.get(Number(v))).filter(Boolean)
+    : [];
+  return { frames, anims, activeAnim, selection };
+}
+function applyProject(p, img, prep) {
+  const st = p.state || {};
+  loadImage(img, String(p.image.name || "project.png"));
+  S.frames = prep.frames;
+  for (const f of S.frames) {
+    f.x = clamp(f.x, 0, Math.max(0, S.imgW - 1));
+    f.y = clamp(f.y, 0, Math.max(0, S.imgH - 1));
+    f.w = clamp(f.w, 1, Math.max(1, S.imgW - f.x));
+    f.h = clamp(f.h, 1, Math.max(1, S.imgH - f.y));
+  }
+  S.anims = prep.anims;
+  S.activeAnim = prep.activeAnim;
+  S.sel = new Set(prep.selection);
+  idc = Math.max(
+    idc,
+    ...prep.frames.map((f) => f.id),
+    ...prep.anims.filter((a) => typeof a.id === "number").map((a) => a.id),
+  );
+
+  const sl = st.slice || {};
+  for (const k of SLICE_IDS) {
+    const el = $(k),
+      min = Number(el.min) || 0,
+      max = Number(el.max) || 4096;
+    S.slice[k] = clamp(Math.round(num(sl[k], S.slice[k])), min, max);
+  }
+  const vw = st.view || {};
+  if (["select", "draw", "hand"].includes(vw.tool)) S.tool = vw.tool;
+  S.showGrid = flag(vw.showGrid, false);
+  S.showLabels = flag(vw.showLabels, true);
+  S.showChecker = flag(vw.showChecker, true);
+  S.snap = flag(vw.snap, true);
+  S.q = String(vw.q || "");
+  $("fsearch").value = S.q;
+  const z = num(vw.zoom, 0);
+  if (z > 0) {
+    S.zoom = clamp(z, 0.05, 40);
+    S.panX = num(vw.panX, 0);
+    S.panY = num(vw.panY, 0);
+  }
+
+  const pr = st.preview || {};
+  PV.scale = clamp(Math.round(num(pr.scale, PV.scale)), 1, 12);
+  PV.bg = ["checker", "dark", "color"].includes(pr.bg) ? pr.bg : "checker";
+  PV.color = /^#[0-9a-f]{6}$/i.test(pr.color) ? pr.color : "#29366f";
+  PV.onion = !!pr.onion;
+  PV.idx = 0;
+  PV.t = 0;
+  PV.dir = 1;
+
+  setSliceInputs();
+  setTool(S.tool);
+  for (const [id, key] of [
+    ["tGrid", "showGrid"],
+    ["tLabels", "showLabels"],
+    ["tChecker", "showChecker"],
+    ["tSnap", "snap"],
+  ])
+    $(id).classList.toggle("on", !!S[key]);
+  $("pvScale").value = PV.scale;
+  $("scaleOut").textContent = "×" + PV.scale;
+  paintRange($("pvScale"));
+  $("pvColor").value = PV.color;
+  $("onion").checked = PV.onion;
+  setBg(PV.bg);
+  setPlaying(true);
+  zoomUI();
+
+  if (SM.core.onChange) SM.core.onChange();
+  resetHistory();
+  toast(
+    `Проект загружен: ${S.frames.length} кадр., ${S.anims.length - 1} аним.`,
+    "ok",
+  );
+}
+function importProject(text, parsed) {
+  let p = parsed;
+  try {
+    p = p || JSON.parse(text);
+  } catch (_) {
+    toast("Проект: некорректный JSON", "err");
+    return;
+  }
+  if (!p || p.app !== "SpriteMark" || p.type !== "project") {
+    toast("Это не проект SpriteMark (.project.json)", "err");
+    return;
+  }
+  if (Number(p.version) !== 1) {
+    toast(`Неподдерживаемая версия проекта: ${p.version}`, "err");
+    return;
+  }
+  const data = p.image && p.image.data;
+  if (typeof data !== "string" || !/^data:image\//i.test(data)) {
+    toast("В проекте нет изображения", "err");
+    return;
+  }
+  let prep;
+  try {
+    prep = prepareProjectState(p);
+  } catch (err) {
+    toast("Проект повреждён: " + err.message, "err");
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    try {
+      applyProject(p, img, prep);
+    } catch (err) {
+      toast("Не удалось открыть проект: " + err.message, "err");
+    }
+  };
+  img.onerror = () => toast("Не удалось прочитать изображение из проекта", "err");
+  img.src = data;
+}
 function importJSON(text) {
   try {
     const j = JSON.parse(text);
@@ -319,7 +572,12 @@ SM.io = {
   buildExport,
   uniqueNames,
   hlJSON,
+  buildProject,
+  saveProject,
+  downloadText,
   updateExport,
   updateExportD,
+  dispatchJSON,
+  importProject,
   importJSON,
 };
