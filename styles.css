@@ -108,6 +108,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 352px;height:calc(100vh - 
 .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
 .field .lbl{display:flex;justify-content:space-between;align-items:baseline}
 .field output{color:var(--cyan);font:700 10px var(--mono)}
+.field .scalein{width:58px;background:var(--bg1);border:1px solid var(--line2);color:var(--cyan);font:700 10px var(--mono);text-align:right;padding:1px 4px}
+.field .scalein:focus{outline:none;border-color:var(--cyan)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .hintline{font:500 11px var(--sans);color:var(--dim);margin:2px 0;line-height:1.5}

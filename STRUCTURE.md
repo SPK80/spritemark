@@ -128,7 +128,7 @@ SM.core.onChange = syncAll;
 1. **`pAnim` — предпросмотр**
    - `pv` (canvas), `pvCount`;
    - транспорт `pvReset`, `pvPrev`, `pvPlay`, `pvNext`;
-   - слайдеры `fps`, `pvScale` и их output-элементы;
+   - слайдер `fps` с output `fpsOut`; слайдер `pvScale` (0.1–12, шаг 0.1) с полем точного ввода `pvScaleNum`;
    - `animSel`, `animNew`, `animDel`, `animName`;
    - сегменты `modeSeg` (`loop` / `ping` / `once`);
    - `bgSeg`, `colorWell`, `pvColor`, `onion`;
@@ -371,8 +371,9 @@ SM.core.onChange = syncAll;
 - `rebuildStrip()` — лента до 300 чипов, подсветка текущего и автоскролл;
 - `rebuildAnimUI()` — `<option>` в `animSel`, имя, fps, режим, состояние кнопок, вызов `rebuildStrip()`;
 - обработчики: создать анимацию из выделенных кадров, удалить, переименовать, изменить fps/масштаб/режим;
+- `setPreviewScale(v)` — нормализует масштаб до 0.1–12 с шагом 0.1 и синхронизирует слайдер с полем ввода;
 - `setBg(bg)` — фон предпросмотра `checker`/`dark`/`color`, кнопки `bgSeg`, `colorWell`, `onion`;
-- `drawPreview()` — кадр в `pv` с масштабом `PV.scale`, опциональным шлейфом (`PV.onion`), центрированием и сообщением «нет кадров»;
+- `drawPreview()` — кадр в `pv` с масштабом `PV.scale` (включая дробные значения до ×0.1), опциональным шлейфом (`PV.onion`), центрированием и сообщением «нет кадров»;
 - `paintRange(r)` — градиент заполнения для range-слайдеров.
 
 ### `app.js`
@@ -430,7 +431,7 @@ SM.core.onChange = syncAll;
 | Поле | Назначение |
 |---|---|
 | `idx`, `t`, `dir` | текущий кадр, накопленное время, направление ping-pong |
-| `playing`, `scale` | состояние play/pause и масштаб отображения |
+| `playing`, `scale` | состояние play/pause и масштаб отображения (0.1–12) |
 | `bg`, `color`, `onion` | фон, свой цвет, режим шлейфа |
 
 ### Модульные переменные в `core.js`

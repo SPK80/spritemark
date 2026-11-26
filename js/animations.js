@@ -1,6 +1,22 @@
 "use strict";
 
 /* ═══════════ анимации / предпросмотр ═══════════ */
+const PV_SCALE_MIN = 0.1,
+  PV_SCALE_MAX = 12;
+function normScale(v) {
+  if (v === "" || v === null || v === undefined) return PV.scale;
+  const n = Number(v);
+  return Number.isFinite(n)
+    ? clamp(Math.round(n * 10) / 10, PV_SCALE_MIN, PV_SCALE_MAX)
+    : PV.scale;
+}
+function setPreviewScale(v) {
+  PV.scale = normScale(v);
+  $("pvScale").value = PV.scale;
+  $("pvScaleNum").value = PV.scale;
+  paintRange($("pvScale"));
+  pvDirty = true;
+}
 function getSeq() {
   if (seqCache) return seqCache;
   const anim = S.anims.find((a) => a.id === S.activeAnim) || S.anims[0];
@@ -216,12 +232,17 @@ $("fps").addEventListener("change", () => {
   commit("fps");
   updateExport();
 });
-$("pvScale").addEventListener("input", (e) => {
-  PV.scale = +e.target.value;
-  $("scaleOut").textContent = "×" + PV.scale;
-  paintRange(e.target);
+$("pvScale").addEventListener("input", (e) => setPreviewScale(e.target.value));
+$("pvScaleNum").addEventListener("input", (e) => {
+  const n = Number(e.target.value);
+  if (e.target.value === "" || !Number.isFinite(n)) return;
+  if (n < PV_SCALE_MIN || n > PV_SCALE_MAX) return;
+  PV.scale = Math.round(n * 10) / 10;
+  $("pvScale").value = PV.scale;
+  paintRange($("pvScale"));
   pvDirty = true;
 });
+$("pvScaleNum").addEventListener("change", (e) => setPreviewScale(e.target.value));
 document.querySelectorAll("#modeSeg button").forEach(
   (b) =>
     (b.onclick = () => {
@@ -286,12 +307,9 @@ function drawPreview() {
     return;
   }
   const f = frames[clamp(PV.idx, 0, frames.length - 1)];
-  const scale = Math.max(
-    1,
-    Math.min(
-      PV.scale,
-      Math.floor(Math.min((w - 14) / f.w, (h - 14) / f.h)) || 1,
-    ),
+  const scale = Math.min(
+    PV.scale,
+    Math.floor(Math.min((w - 14) / f.w, (h - 14) / f.h)) || 1,
   );
   const dw = f.w * scale,
     dh = f.h * scale,
@@ -323,6 +341,7 @@ function paintRange(r) {
 }
 
 SM.animations = {
+  setPreviewScale,
   getSeq,
   setPlaying,
   togglePlay,

@@ -418,7 +418,7 @@ function applyProject(p, img, prep) {
   }
 
   const pr = st.preview || {};
-  PV.scale = clamp(Math.round(num(pr.scale, PV.scale)), 1, 12);
+  setPreviewScale(pr.scale);
   PV.bg = ["checker", "dark", "color"].includes(pr.bg) ? pr.bg : "checker";
   PV.color = /^#[0-9a-f]{6}$/i.test(pr.color) ? pr.color : "#29366f";
   PV.onion = !!pr.onion;
@@ -435,9 +435,6 @@ function applyProject(p, img, prep) {
     ["tSnap", "snap"],
   ])
     $(id).classList.toggle("on", !!S[key]);
-  $("pvScale").value = PV.scale;
-  $("scaleOut").textContent = "×" + PV.scale;
-  paintRange($("pvScale"));
   $("pvColor").value = PV.color;
   $("onion").checked = PV.onion;
   setBg(PV.bg);
