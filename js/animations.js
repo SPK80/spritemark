@@ -1,13 +1,13 @@
 "use strict";
 
 /* ═══════════ анимации / предпросмотр ═══════════ */
-const PV_SCALE_MIN = 0.1,
+const PV_SCALE_MIN = 0.01,
   PV_SCALE_MAX = 12;
 function normScale(v) {
   if (v === "" || v === null || v === undefined) return PV.scale;
   const n = Number(v);
   return Number.isFinite(n)
-    ? clamp(Math.round(n * 10) / 10, PV_SCALE_MIN, PV_SCALE_MAX)
+    ? clamp(Math.round(n * 100) / 100, PV_SCALE_MIN, PV_SCALE_MAX)
     : PV.scale;
 }
 function setPreviewScale(v) {
@@ -15,6 +15,24 @@ function setPreviewScale(v) {
   $("pvScale").value = PV.scale;
   $("pvScaleNum").value = PV.scale;
   paintRange($("pvScale"));
+  pvDirty = true;
+}
+function currentFitScale() {
+  const { frames } = getSeq();
+  const f = frames[clamp(PV.idx, 0, frames.length - 1)];
+  if (!f || !f.w || !f.h || !pv._w || !pv._h) return PV.scale;
+  const raw = Math.min((pv._w - 14) / f.w, (pv._h - 14) / f.h);
+  return clamp(Math.floor(raw * 100) / 100, PV_SCALE_MIN, PV_SCALE_MAX);
+}
+function applyAutoFit() {
+  if (!PV.autoFit) return;
+  const s = currentFitScale();
+  if (s !== PV.scale) setPreviewScale(s);
+}
+function setAutoFit(on, apply = true) {
+  PV.autoFit = !!on;
+  $("pvFit").classList.toggle("on", PV.autoFit);
+  if (PV.autoFit && apply) applyAutoFit();
   pvDirty = true;
 }
 function getSeq() {
@@ -93,6 +111,7 @@ function updatePvMeta() {
     else if (r > strip.scrollLeft + strip.clientWidth)
       strip.scrollLeft = r - strip.clientWidth + 4;
   }
+  applyAutoFit();
 }
 function rebuildStrip() {
   const { frames } = getSeq();
@@ -232,17 +251,25 @@ $("fps").addEventListener("change", () => {
   commit("fps");
   updateExport();
 });
-$("pvScale").addEventListener("input", (e) => setPreviewScale(e.target.value));
+$("pvScale").addEventListener("input", (e) => {
+  setAutoFit(false);
+  setPreviewScale(e.target.value);
+});
 $("pvScaleNum").addEventListener("input", (e) => {
   const n = Number(e.target.value);
   if (e.target.value === "" || !Number.isFinite(n)) return;
   if (n < PV_SCALE_MIN || n > PV_SCALE_MAX) return;
-  PV.scale = Math.round(n * 10) / 10;
+  setAutoFit(false);
+  PV.scale = Math.round(n * 100) / 100;
   $("pvScale").value = PV.scale;
   paintRange($("pvScale"));
   pvDirty = true;
 });
-$("pvScaleNum").addEventListener("change", (e) => setPreviewScale(e.target.value));
+$("pvScaleNum").addEventListener("change", (e) => {
+  setAutoFit(false);
+  setPreviewScale(e.target.value);
+});
+$("pvFit").onclick = () => setAutoFit(!PV.autoFit);
 document.querySelectorAll("#modeSeg button").forEach(
   (b) =>
     (b.onclick = () => {
@@ -307,10 +334,9 @@ function drawPreview() {
     return;
   }
   const f = frames[clamp(PV.idx, 0, frames.length - 1)];
-  const scale = Math.min(
-    PV.scale,
-    Math.floor(Math.min((w - 14) / f.w, (h - 14) / f.h)) || 1,
-  );
+  applyAutoFit();
+  const fit = Math.floor(Math.min((w - 14) / f.w, (h - 14) / f.h)) || 1;
+  const scale = PV.autoFit ? PV.scale : Math.min(PV.scale, fit);
   const dw = f.w * scale,
     dh = f.h * scale,
     dx = Math.round((w - dw) / 2),
@@ -342,6 +368,8 @@ function paintRange(r) {
 
 SM.animations = {
   setPreviewScale,
+  setAutoFit,
+  applyAutoFit,
   getSeq,
   setPlaying,
   togglePlay,

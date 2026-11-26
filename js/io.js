@@ -135,6 +135,7 @@ function buildProject() {
       },
       preview: {
         scale: PV.scale,
+        autoFit: PV.autoFit,
         bg: PV.bg,
         color: PV.color,
         onion: PV.onion,
@@ -419,6 +420,7 @@ function applyProject(p, img, prep) {
 
   const pr = st.preview || {};
   setPreviewScale(pr.scale);
+  setAutoFit(flag(pr.autoFit, false), false);
   PV.bg = ["checker", "dark", "color"].includes(pr.bg) ? pr.bg : "checker";
   PV.color = /^#[0-9a-f]{6}$/i.test(pr.color) ? pr.color : "#29366f";
   PV.onion = !!pr.onion;

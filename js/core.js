@@ -74,6 +74,7 @@ const PV = {
   dir: 1,
   playing: true,
   scale: 6,
+  autoFit: true,
   bg: "checker",
   color: "#29366f",
   onion: false,
