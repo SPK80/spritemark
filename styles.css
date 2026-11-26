@@ -66,6 +66,10 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px
 #side [data-tip]::after{bottom:auto;top:calc(100% + 8px)}
 #side .row [data-tip]:last-child::after,#side .bulk [data-tip]:last-child::after{left:auto;right:0;transform:none}
 #side #animNew[data-tip]::after{left:auto;right:0;transform:none}
+/* подсказки у верхней границы окна: снизу, иначе их перекрывает header и обрезает #stage */
+header [data-tip]::after,.vtoolbar [data-tip]::after{top:calc(100% + 8px);bottom:auto}
+.vtoolbar [data-tip]::after{left:0;transform:none}
+header .top-actions > [data-tip]:last-child::after{left:auto;right:0;transform:none}
 
 /* ── layout ── */
 main{display:grid;grid-template-columns:minmax(0,1fr) 352px;height:calc(100vh - 58px)}
