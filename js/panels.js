@@ -92,6 +92,8 @@ function selUI() {
   rebuildInspector();
   updateBulk();
   updateStSel();
+  if (SM.animations && SM.animations.updateAnimEditUI)
+    SM.animations.updateAnimEditUI();
   vpDirty = true;
 }
 function rebuildInspector() {

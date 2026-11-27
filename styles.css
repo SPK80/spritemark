@@ -172,7 +172,15 @@ input[type=color]::-webkit-color-swatch{border:none}
 .fchip{flex:0 0 auto;min-width:24px;height:22px;padding:0 5px;font:700 10px var(--mono);color:var(--mut);background:var(--bg1);border:1px solid var(--line);cursor:pointer}
 .fchip:hover:not(.cur){color:var(--cyan);border-color:var(--cyan)}
 .fchip.cur{color:#1a1206;background:var(--amber);border-color:var(--amber);box-shadow:0 0 8px rgba(255,205,117,.5)}
+.strip.editable .fchip{cursor:grab}
+.strip.editable .fchip:active{cursor:grabbing}
+.strip .fchip.drop-before{box-shadow:-2px 0 0 var(--cyan)}
+.strip .fchip.drop-after{box-shadow:2px 0 0 var(--cyan)}
 .strip .more{font:600 10px var(--mono);color:var(--dim);align-self:center;padding:0 4px}
+.animtools{margin-top:2px;gap:5px}
+.animtools .btn{padding:7px 9px;font-size:11px}
+.animtools .ibtn{border-color:var(--line2);background:var(--bg1);font:700 14px var(--mono)}
+#animEditHint{margin:6px 0 0}
 
 /* slice */
 .sliceinfo{margin-top:9px;font:700 11px var(--mono);color:var(--lime);background:rgba(167,240,112,.07);border:1px solid rgba(167,240,112,.25);padding:6px 9px}

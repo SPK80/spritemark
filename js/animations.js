@@ -111,12 +111,42 @@ function updatePvMeta() {
     else if (r > strip.scrollLeft + strip.clientWidth)
       strip.scrollLeft = r - strip.clientWidth + 4;
   }
+  updateAnimEditUI();
   applyAutoFit();
+}
+function activeEditableAnim() {
+  const anim = S.anims.find((a) => a.id === S.activeAnim);
+  return anim && anim.id !== "all" ? anim : null;
+}
+function animFrameIds(anim) {
+  const ids = new Set(S.frames.map((f) => f.id));
+  return anim.frames.filter((id) => ids.has(id));
+}
+function resetPlayhead(i) {
+  PV.idx = Math.max(0, i);
+  PV.t = 0;
+  PV.dir = 1;
+}
+function updateAnimEditUI() {
+  const anim = activeEditableAnim();
+  const ids = anim ? animFrameIds(anim) : [];
+  const cur = clamp(PV.idx, 0, Math.max(0, ids.length - 1));
+  $("animAddSel").disabled = !anim || !S.sel.size;
+  $("animDelFrame").disabled = !anim || !ids.length;
+  $("animMovePrev").disabled = !anim || cur === 0;
+  $("animMoveNext").disabled = !anim || cur >= ids.length - 1;
+  $("animEditHint").textContent = !anim
+    ? "«Все кадры» — служебный список: выберите обычную анимацию, чтобы править её кадры."
+    : !ids.length
+      ? "Анимация пуста. Выделите кадры в списке или на холсте и нажмите «Добавить выделенные»."
+      : "Клик по чипу выбирает кадр предпросмотра; перетаскивание меняет порядок. Стрелки и корзина работают с текущим кадром.";
 }
 function rebuildStrip() {
   const { frames } = getSeq();
   const strip = $("strip");
   strip.innerHTML = "";
+  const editable = !!activeEditableAnim();
+  strip.classList.toggle("editable", editable);
   const cap = Math.min(frames.length, 300);
   const idxOf = new Map(S.frames.map((f, i) => [f.id, i]));
   for (let i = 0; i < cap; i++) {
@@ -125,6 +155,7 @@ function rebuildStrip() {
     b.dataset.i = i;
     b.textContent = idxOf.get(frames[i].id);
     b.title = frames[i].name;
+    if (editable) b.draggable = true;
     strip.appendChild(b);
   }
   if (frames.length > cap) {
@@ -135,15 +166,129 @@ function rebuildStrip() {
   }
   updatePvMeta();
 }
+let animDragFrom = -1,
+  animDragEnded = -1e9;
+function clearAnimDrop() {
+  $("strip")
+    .querySelectorAll(".drop-before,.drop-after")
+    .forEach((c) => c.classList.remove("drop-before", "drop-after"));
+}
 $("strip").addEventListener("click", (e) => {
+  if (performance.now() - animDragEnded < 250) return;
   const c = e.target.closest(".fchip");
   if (!c) return;
+  setPlaying(false);
   PV.idx = +c.dataset.i;
   PV.t = 0;
   PV.dir = 1;
   updatePvMeta();
   pvDirty = true;
 });
+$("strip").addEventListener("dragstart", (e) => {
+  const c = e.target.closest(".fchip");
+  if (!c || !$("strip").classList.contains("editable")) {
+    e.preventDefault();
+    return;
+  }
+  setPlaying(false);
+  animDragFrom = +c.dataset.i;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", String(animDragFrom));
+});
+$("strip").addEventListener("dragover", (e) => {
+  if (animDragFrom < 0) return;
+  const c = e.target.closest(".fchip");
+  clearAnimDrop();
+  if (!c) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  const r = c.getBoundingClientRect();
+  c.classList.add(
+    e.clientX > r.left + r.width / 2 ? "drop-after" : "drop-before",
+  );
+});
+$("strip").addEventListener("drop", (e) => {
+  if (animDragFrom < 0) return;
+  e.preventDefault();
+  const c = e.target.closest(".fchip");
+  const from = animDragFrom;
+  animDragFrom = -1;
+  animDragEnded = performance.now();
+  clearAnimDrop();
+  if (!c) return;
+  const anim = activeEditableAnim();
+  if (!anim) return;
+  const ids = animFrameIds(anim);
+  if (from >= ids.length) return;
+  const r = c.getBoundingClientRect();
+  let to = +c.dataset.i + (e.clientX > r.left + r.width / 2 ? 1 : 0);
+  to = clamp(to, 0, ids.length);
+  if (to === from || to === from + 1) return;
+  mutate(() => {
+    const [moved] = ids.splice(from, 1);
+    const insert = to > from ? to - 1 : to;
+    ids.splice(insert, 0, moved);
+    anim.frames = ids;
+    resetPlayhead(insert);
+  }, "anim:reorder");
+});
+$("strip").addEventListener("dragend", () => {
+  animDragFrom = -1;
+  animDragEnded = performance.now();
+  clearAnimDrop();
+});
+function addSelToAnim() {
+  const anim = activeEditableAnim();
+  if (!anim) return;
+  setPlaying(false);
+  const ids = S.frames.filter((f) => S.sel.has(f.id)).map((f) => f.id);
+  if (!ids.length) {
+    toast("Выделите кадры в списке или на холсте", "info");
+    return;
+  }
+  const current = animFrameIds(anim),
+    wasEmpty = !current.length;
+  mutate(() => {
+    anim.frames = [...current, ...ids];
+    if (wasEmpty) resetPlayhead(0);
+  });
+  toast(`Добавлено кадров: ${ids.length}`, "ok", {
+    label: "Отменить",
+    fn: undo,
+  });
+}
+function delAnimFrame() {
+  const anim = activeEditableAnim();
+  if (!anim) return;
+  setPlaying(false);
+  const ids = animFrameIds(anim);
+  if (!ids.length) return;
+  const i = clamp(PV.idx, 0, ids.length - 1);
+  mutate(() => {
+    ids.splice(i, 1);
+    anim.frames = ids;
+    resetPlayhead(Math.min(i, ids.length - 1));
+  });
+  toast("Кадр удалён из анимации", "ok", { label: "Отменить", fn: undo });
+}
+function moveAnimFrame(d) {
+  const anim = activeEditableAnim();
+  if (!anim) return;
+  setPlaying(false);
+  const ids = animFrameIds(anim);
+  const i = clamp(PV.idx, 0, ids.length - 1),
+    j = i + d;
+  if (j < 0 || j >= ids.length) return;
+  mutate(() => {
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    anim.frames = ids;
+    resetPlayhead(j);
+  }, "anim:move");
+}
+$("animAddSel").onclick = addSelToAnim;
+$("animDelFrame").onclick = delAnimFrame;
+$("animMovePrev").onclick = () => moveAnimFrame(-1);
+$("animMoveNext").onclick = () => moveAnimFrame(1);
 function rebuildAnimUI() {
   const sel = $("animSel");
   sel.innerHTML = "";
@@ -378,6 +523,7 @@ SM.animations = {
   updatePvMeta,
   rebuildStrip,
   rebuildAnimUI,
+  updateAnimEditUI,
   setBg,
   drawPreview,
   paintRange,

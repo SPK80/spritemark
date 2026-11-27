@@ -143,7 +143,14 @@
         </div>
         <label class="switch" style="margin-left:auto"><input type="checkbox" id="onion"><span class="knob"></span>Шлейф</label>
       </div>
-      <div class="strip" id="strip"></div>
+      <div class="strip" id="strip" aria-label="Кадры анимации"></div>
+      <div class="row animtools" id="animTools">
+        <button class="btn ghost grow" id="animAddSel" data-tip="Добавить выделенные кадры в конец анимации" aria-label="Добавить выделенные кадры"><svg class="ic"><use href="#i-plus"/></svg>Добавить выделенные</button>
+        <button class="ibtn" id="animMovePrev" data-tip="Переместить текущий кадр назад" aria-label="Переместить кадр назад"><span>←</span></button>
+        <button class="ibtn" id="animMoveNext" data-tip="Переместить текущий кадр вперёд" aria-label="Переместить кадр вперёд"><span>→</span></button>
+        <button class="ibtn danger" id="animDelFrame" data-tip="Удалить текущий кадр из анимации" aria-label="Удалить кадр из анимации"><svg class="ic"><use href="#i-trash"/></svg></button>
+      </div>
+      <p class="hintline" id="animEditHint"></p>
     </section>
 
     <section class="panel" id="pSlice">
@@ -219,7 +226,7 @@
     <ol>
       <li><span><b>Загрузите лист.</b> Кнопка «Открыть PNG…» или перетащите файл на холст. Для знакомства уже открыт демо-лист с героем, монетой и взрывом.</span></li>
       <li><span><b>Разметьте кадры.</b> Панель «Нарезка» режет лист сеткой, «Авто-поиск» находит спрайты по прозрачности, инструмент <b>B</b> рисует рамки вручную. Рамки можно двигать, тянуть за углы и править числами.</span></li>
-      <li><span><b>Проверьте и экспортируйте.</b> Выделите кадры → «＋» в предпросмотре создаст анимацию. Готовую разметку скачайте в JSON (TexturePacker / Phaser / простой) или CSS.</span></li>
+      <li><span><b>Проверьте и экспортируйте.</b> Выделите кадры → «＋» в предпросмотре создаст анимацию. Выбранную анимацию можно править: лента кадров перетаскивается, кнопки под ней добавляют выделенные кадры, двигают и удаляют текущий кадр. Готовую разметку скачайте в JSON (TexturePacker / Phaser / простой) или CSS.</span></li>
       <li><span><b>Сохраните сеанс целиком.</b> «Сохранить проект» создаёт .json со встроенным PNG, нарезкой и анимациями; «Открыть проект» восстанавливает всё состояние. Такой файл можно перетащить на холст.</span></li>
     </ol>
     <h4>Горячие клавиши</h4>

@@ -189,6 +189,8 @@ view.addEventListener("pointermove", (e) => {
       updateRowSel();
       updateBulk();
       updateStSel();
+      if (SM.animations && SM.animations.updateAnimEditUI)
+        SM.animations.updateAnimEditUI();
       vpDirty = true;
       break;
     }
